@@ -1,0 +1,701 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Interview Hub — MOCK ONLY F-07 handoff",
+    "version": "0.0.0-mock-f07.1",
+    "description": "Temporary frontend-owned fixture, NOT a Backend artifact. F-07 statistics extension explicitly approved by the user on 2026-12-18. Existing catalog/review shapes unchanged. All metrics, reporting interval and profile timezone are provisional Backend-owned values. Gates G1/G2/G3 and real F-07 acceptance remain OPEN. No FSRS or production statistics calculation."
+  },
+  "x-contract-status": "mock-only",
+  "paths": {
+    "/api/v1/tracks": {
+      "get": {
+        "operationId": "listTracks",
+        "responses": {
+          "200": {
+            "description": "Synthetic track list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Track"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/api/v1/topics": {
+      "get": {
+        "operationId": "listTopics",
+        "responses": {
+          "200": {
+            "description": "Synthetic topic list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Topic"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/api/v1/topics/{slug}": {
+      "get": {
+        "operationId": "getTopic",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic topic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Topic"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/api/v1/questions": {
+      "get": {
+        "operationId": "listQuestions",
+        "parameters": [
+          {
+            "name": "topicId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Priority"
+            }
+          },
+          {
+            "name": "difficulty",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Difficulty"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic offset/limit page, including an empty page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/api/v1/questions/{id}": {
+      "get": {
+        "operationId": "getQuestion",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic question; no production learning content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/due": {
+      "get": {
+        "operationId": "getDueReviews",
+        "description": "MOCK ONLY: complete ordered due queue for the configured local profile; no pagination. Backend owns membership and scheduling.",
+        "responses": {
+          "200": {
+            "description": "Synthetic due queue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DueReviewQueue"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/grade": {
+      "post": {
+        "operationId": "gradeReview",
+        "description": "MOCK ONLY: same requestId and payload replays the original successful response; different payload with an existing UUID returns 409. A failed response never confirms persistence. Semantics require Backend handoff.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GradeReviewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synthetic confirmed grading result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GradeReviewResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "Provisional conflict; preserve the action and retry with the same UUID. No automatic replacement action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/api/v1/statistics/overview": {
+      "get": {
+        "operationId": "getStatisticsOverview",
+        "description": "MOCK ONLY F-07. Aggregates for the configured local profile. Backend selects the reporting interval. No client filters or calculations.",
+        "responses": {
+          "200": {
+            "description": "Synthetic statistics overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatisticsOverview"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "NotFound": {
+        "description": "Resource not found (mock-only)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "Unified validation error (mock-only, not FastAPI's default detail envelope)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "Internal error (mock-only)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ErrorEnvelope": {
+        "type": "object",
+        "required": ["error", "requestId"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {}
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "Track": {
+        "type": "object",
+        "required": ["id", "slug", "title", "topicIds"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topicIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Topic": {
+        "type": "object",
+        "required": ["id", "slug", "title"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "Difficulty": {
+        "type": "string",
+        "enum": ["junior", "middle", "senior"]
+      },
+      "Priority": {
+        "type": "string",
+        "enum": ["core", "important", "advanced", "optional"]
+      },
+      "QuestionSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "topicId",
+          "conceptId",
+          "difficulty",
+          "priority",
+          "estimatedMinutes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topicId": {
+            "type": "string"
+          },
+          "conceptId": {
+            "type": "string"
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/Difficulty"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "estimatedMinutes": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "QuestionDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/QuestionSummary"
+          },
+          {
+            "type": "object",
+            "required": ["contentRevision", "answer", "sourceLinks"],
+            "properties": {
+              "contentRevision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "answer": {
+                "type": "object",
+                "required": ["quick", "standard"],
+                "properties": {
+                  "quick": {
+                    "type": "string"
+                  },
+                  "standard": {
+                    "type": "string"
+                  },
+                  "deepDive": {
+                    "type": "string"
+                  }
+                }
+              },
+              "sourceLinks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["title", "url"],
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "QuestionPage": {
+        "type": "object",
+        "required": ["items", "total", "offset", "limit"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionSummary"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "ReviewRating": {
+        "type": "string",
+        "enum": ["again", "hard", "good", "easy"]
+      },
+      "DueReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "dueAt"],
+        "properties": {
+          "question": {
+            "$ref": "#/components/schemas/QuestionSummary"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DueReviewQueue": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DueReview"
+            }
+          }
+        }
+      },
+      "GradeReviewInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["questionId", "rating", "requestId"],
+        "properties": {
+          "questionId": {
+            "type": "string"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/ReviewRating"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "GradeReviewResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["questionId", "rating", "requestId", "nextDueAt"],
+        "properties": {
+          "questionId": {
+            "type": "string"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/ReviewRating"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nextDueAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReportingInterval": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["start", "end"],
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Inclusive instant, timezone-aware."
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Exclusive instant, timezone-aware."
+          }
+        }
+      },
+      "RecallRatingDistribution": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["again", "hard", "good", "easy"],
+        "properties": {
+          "again": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hard": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "good": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "easy": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "TopicCoverage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topicId",
+          "slug",
+          "title",
+          "reviewedQuestions",
+          "totalQuestions",
+          "coveragePercent"
+        ],
+        "properties": {
+          "topicId": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "reviewedQuestions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalQuestions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "coveragePercent": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "maximum": 100,
+            "description": "API-calculated coverage of currently available questions reviewed at least once; null when no questions are available. Not mastery."
+          }
+        }
+      },
+      "StatisticsOverview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dueCount",
+          "attempts",
+          "ratingDistribution",
+          "reviewedQuestions",
+          "totalQuestions",
+          "coveragePercent",
+          "topics",
+          "reportingInterval",
+          "profileTimezone"
+        ],
+        "properties": {
+          "dueCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Confirmed recall rating events within reportingInterval; not quiz attempts."
+          },
+          "ratingDistribution": {
+            "$ref": "#/components/schemas/RecallRatingDistribution"
+          },
+          "reviewedQuestions": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Currently available questions reviewed at least once, over all history."
+          },
+          "totalQuestions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "coveragePercent": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "maximum": 100,
+            "description": "API-calculated coverage of currently available questions reviewed at least once; null when no questions are available. Not mastery."
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopicCoverage"
+            }
+          },
+          "reportingInterval": {
+            "$ref": "#/components/schemas/ReportingInterval"
+          },
+          "profileTimezone": {
+            "type": "string",
+            "description": "Configured profile IANA timezone, e.g. Europe/Kyiv. Never inferred from browser."
+          }
+        }
+      }
+    }
+  }
+}
