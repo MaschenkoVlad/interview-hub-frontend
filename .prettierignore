@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+pnpm-lock.yaml
+next-env.d.ts
+# Generated and formatted only by pnpm api:generate.
+src/shared/api/generated/
+# Existing specifications retain their original formatting.
+AGENTS.md
+docs/prd.md
+docs/architecture.md
+docs/implementation-plan.md
